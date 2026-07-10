@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asesmen Awal Pembelajaran</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="s.id/Asesmen_Diagnostik_Awal_Pembelajaran">Klik Di Sini</a>
+
+<style>
+  :root{
+    --bg-1:#EAF2FD;
+    --bg-2:#F7FBFF;
+    --card:#FFFFFF;
+    --ink:#1E2A3A;
+    --ink-soft:#5B6B7F;
+    --primary:#4F46E5;
+    --primary-dark:#3730A3;
+    --primary-tint:#EEF0FF;
+    --accent:#F59E0B;
+    --accent-tint:#FEF3E2;
+    --success:#0FA968;
+    --success-tint:#E6F9F1;
+    --danger:#E14B4B;
+    --line:#E3E9F1;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 10px 30px -12px rgba(30,58,110,0.18);
+    --shadow-sm:0 2px 8px rgba(30,58,110,0.08);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Inter',sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 8% -10%, #DCEBFF 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #FFEFD6 0%, transparent 55%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2) 40%);
+    min-height:100vh; padding:32px 16px 64px; line-height:1.55;
+  }
+  h1,h2,h3{ font-family:'Poppins',sans-serif; margin:0; }
+  .wrap{ max-width:860px; margin:0 auto; }
+  .app-header{ text-align:center; margin-bottom:28px; }
+  .app-header .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--primary); background:var(--primary-tint);
+    padding:6px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  .app-header h1{ font-size:clamp(1.5rem,4vw,2.1rem); color:var(--ink); letter-spacing:-0.01em; }
+  .app-header p{ color:var(--ink-soft); max-width:520px; margin:10px auto 0; font-size:.95rem; }
+  .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--line); overflow:hidden; }
+  .stepper{ display:flex; padding:24px 28px 0; gap:8px; }
+  .step{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; position:relative; }
+  .step .dot{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:.85rem; font-family:'Poppins',sans-serif;
+    background:#EEF1F6; color:var(--ink-soft); border:2px solid #EEF1F6; transition:all .25s ease; z-index:1;
+  }
+  .step .label{ font-size:.72rem; font-weight:600; color:var(--ink-soft); text-align:center; max-width:110px; }
+  .step::after{ content:''; position:absolute; top:17px; left:50%; width:100%; height:2px; background:#EEF1F6; z-index:0; }
+  .step:last-child::after{ display:none; }
+  .step.active .dot{ background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 0 0 5px var(--primary-tint); animation:dotPulse .4s cubic-bezier(.34,1.56,.64,1); }
+  .step.active .label{ color:var(--primary-dark); }
+  .step.done .dot{ background:var(--success); border-color:var(--success); color:#fff; }
+  .step.done::after{ background:var(--success); }
+  .step.done .label{ color:var(--success); }
+  @keyframes dotPulse{ 0%{ transform:scale(.75); } 60%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+  @keyframes fadeInUp{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  .fade-in{ animation:fadeInUp .4s cubic-bezier(.22,1,.36,1) both; }
+  .progress-shell{ padding:16px 28px 0; }
+  .progress-track{ height:8px; border-radius:99px; background:#EEF1F6; overflow:hidden; }
+  .progress-fill{
+    height:100%; border-radius:99px; background:linear-gradient(90deg,var(--primary),var(--accent));
+    width:0%; transition:width .5s cubic-bezier(.4,0,.2,1); position:relative; overflow:hidden;
+  }
+  .progress-fill::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    width:60px; animation:shimmer 2.2s ease-in-out infinite;
+  }
+  @keyframes shimmer{ 0%{ transform:translateX(-80px); } 100%{ transform:translateX(220px); } }
+  .progress-meta{ display:flex; justify-content:space-between; font-size:.75rem; color:var(--ink-soft); margin-top:6px; font-weight:600; }
+  .form-body{ padding:26px 28px 8px; }
+  .section-head{ margin-bottom:18px; }
+  .section-head h2{ font-size:1.2rem; color:var(--primary-dark); }
+  .section-head p{ color:var(--ink-soft); font-size:.88rem; margin-top:4px; }
+  .question{ margin-bottom:20px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius-sm); background:#FCFDFF; transition:border-color .2s ease; }
+  .question.invalid{ border-color:var(--danger); background:#FFF6F6; }
+  .question label.qlabel{ display:block; font-weight:600; font-size:.92rem; margin-bottom:10px; color:var(--ink); }
+  .required-mark{ color:var(--danger); margin-left:2px; }
+  input[type="text"], textarea, select{
+    width:100%; padding:11px 13px; font-family:'Inter',sans-serif; font-size:.92rem;
+    border:1.5px solid var(--line); border-radius:9px; background:#fff; color:var(--ink);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  textarea{ min-height:80px; resize:vertical; }
+  input[type="text"]:focus, textarea:focus, select:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-tint); }
+  .options-grid{ display:flex; flex-direction:column; gap:8px; }
+  .option-item{
+    display:flex; align-items:center; gap:12px; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px;
+    cursor:pointer; font-size:.9rem; transition:all .18s ease; background:#fff;
+  }
+  .option-item:hover{ border-color:var(--primary); background:var(--primary-tint); transform:translateX(2px); }
+  .option-item input{ position:absolute; opacity:0; width:0; height:0; }
+  .option-item .indicator{ flex-shrink:0; width:19px; height:19px; border:2px solid #C7CEDA; background:#fff; position:relative; transition:all .18s ease; }
+  .option-item .indicator.radio-shape{ border-radius:50%; }
+  .option-item .indicator.checkbox-shape{ border-radius:5px; }
+  .option-item.checked .indicator{ border-color:var(--primary); background:var(--primary); }
+  .option-item.checked .indicator.radio-shape::after{
+    content:''; position:absolute; top:50%; left:50%; width:8px; height:8px; border-radius:50%; background:#fff; transform:translate(-50%,-50%);
+  }
+  .option-item.checked .indicator.checkbox-shape::after{
+    content:''; position:absolute; top:2px; left:5px; width:5px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .option-item.checked{ border-color:var(--primary); background:var(--primary-tint); font-weight:600; }
+  .option-item span:last-child{ transition:color .15s ease; }
+  .scale-row{ display:flex; gap:6px; justify-content:space-between; }
+  .scale-item{ flex:1; text-align:center; padding:10px 4px; border:1.5px solid var(--line); border-radius:9px; cursor:pointer; font-size:.78rem; color:var(--ink-soft); background:#fff; }
+  .scale-item:hover{ border-color:var(--accent); }
+  .scale-item.checked{ background:var(--accent-tint); border-color:var(--accent); color:var(--ink); font-weight:700; }
+  .error-text{ color:var(--danger); font-size:.78rem; margin-top:8px; font-weight:600; display:none; }
+  .question.invalid .error-text{ display:block; }
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; padding:18px 28px 26px; gap:12px; }
+  button{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:.88rem; border:none; border-radius:10px; padding:12px 22px; cursor:pointer;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease, background .2s ease;
+  }
+  button:active{ transform:translateY(1px) scale(.98); }
+  .btn-primary{ background:var(--primary); color:#fff; box-shadow:0 6px 16px -6px rgba(79,70,229,.55); }
+  .btn-primary:hover{ background:var(--primary-dark); transform:translateY(-2px); box-shadow:0 10px 22px -8px rgba(79,70,229,.6); }
+  .btn-ghost{ background:#fff; color:var(--ink-soft); border:1.5px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--primary); color:var(--primary); transform:translateY(-2px); }
+  .btn-ghost:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn-ghost:disabled:hover{ transform:none; }
+  .btn-submit{ background:var(--success); color:#fff; box-shadow:0 6px 16px -6px rgba(15,169,104,.55); }
+  .btn-submit:hover{ background:#0c8f59; transform:translateY(-2px); box-shadow:0 10px 22px -8px rgba(15,169,104,.6); }
+  .result-wrap{ padding:34px 30px 34px; text-align:center; }
+  .result-icon{ width:64px; height:64px; border-radius:50%; background:var(--success-tint); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:1.8rem; }
+  .result-wrap h2{ font-size:1.4rem; color:var(--ink); }
+  .result-wrap > p.sub{ color:var(--ink-soft); max-width:480px; margin:8px auto 26px; font-size:.92rem; }
+  .result-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; text-align:left; margin-bottom:22px; }
+  .result-card{ border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 18px; background:#FCFDFF; }
+  .result-card .tag{ font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--primary); margin-bottom:6px; display:block; }
+  .result-card .val{ font-family:'Poppins',sans-serif; font-weight:700; font-size:1.05rem; color:var(--ink); }
+  .result-card .desc{ font-size:.82rem; color:var(--ink-soft); margin-top:4px; }
+  .ref-box{ text-align:left; border-top:1px dashed var(--line); margin-top:18px; padding-top:18px; font-size:.78rem; color:var(--ink-soft); }
+  .ref-box strong{ display:block; color:var(--ink); margin-bottom:6px; font-size:.82rem; }
+  .ref-box ul{ margin:0; padding-left:18px; }
+  .ref-box li{ margin-bottom:4px; }
+  .send-status{ text-align:left; font-size:.82rem; font-weight:600; padding:10px 14px; border-radius:9px; margin:0 0 20px; }
+  .send-status-ok{ background:var(--success-tint); color:#0c7a4b; border:1px solid #B7EBD3; }
+  .send-status-warn{ background:var(--accent-tint); color:#92610A; border:1px solid #F6D999; }
+  .footnote{ text-align:center; margin-top:20px; font-size:.78rem; color:var(--ink-soft); }
+  @media (max-width:560px){
+    .step .label{ display:none; }
+    .stepper{ padding:20px 18px 0; }
+    .progress-shell{ padding:14px 18px 0; }
+    .form-body{ padding:20px 18px 4px; }
+    .nav-row{ padding:16px 18px 22px; }
+    .scale-row{ flex-wrap:wrap; }
+    .scale-item{ min-width:52px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="app-header">
+    <span class="eyebrow">Asesmen Diagnostik Awal</span>
+    <h1>Asesmen Kesiapan Belajar</h1>
+    <p>Jawab dengan jujur, ya! Tidak ada jawaban benar atau salah — asesmen ini akan digunakan Bapak/Ibu guru untuk menyiapkan cara mengajar yang paling cocok untukmu :)</p>
+  </header>
+
+  <div class="card">
+    <div class="stepper" id="stepper"></div>
+    <div class="progress-shell">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-meta">
+        <span id="progressLabel">Pertanyaan 1 dari 20</span>
+        <span id="progressPercent">0%</span>
+      </div>
+    </div>
+    <form id="asesmenForm" class="form-body" novalidate></form>
+    <div class="nav-row" id="navRow">
+      <button type="button" class="btn-ghost" id="btnPrev">← Sebelumnya</button>
+      <button type="button" class="btn-primary" id="btnNext">Selanjutnya →</button>
+      <button type="button" class="btn-submit" id="btnSubmit" style="display:none;">Kirim Jawaban ✓</button>
+    </div>
+    <div class="result-wrap" id="resultWrap" style="display:none;"></div>
+  </div>
+
+  <p class="footnote">Layanan Bimbingan & Konseling - SMKN 1 Duduksampeyan</p>
+</div>
+
+<script>
+const TOPIC_NAME = "[Topik]";
+const SHEET_WEB_APP_URL = "";
+const SCALE_5 = ["Sangat tidak setuju","Tidak setuju","Netral","Setuju","Sangat setuju"];
+
+const ASSESSMENT_DATA = [
+  {
+    id: "profil", title: "Profil & Gaya Belajar",
+    description: "Ceritakan sedikit tentang dirimu, lalu nilai seberapa setuju kamu dengan setiap pernyataan tentang cara belajarmu.",
+    questions: [
+      { id:"nama", type:"text", label:"1. Nama Lengkap", required:true },
+      { id:"kelas", type:"text", label:"2. Kelas / Nomor Absen", required:true },
+      { id:"vis_1", type:"scale", label:"3. Saat mempelajari hal baru, saya lebih suka melihat gambar atau diagram daripada membaca teks panjang.", required:true, options:SCALE_5 },
+      { id:"vis_2", type:"scale", label:"4. Saya lebih cepat paham jika materi dijelaskan melalui video atau demonstrasi visual.", required:true, options:SCALE_5 },
+      { id:"aud_1", type:"scale", label:"5. Saya lebih suka mendengarkan penjelasan guru daripada harus membaca buku teks sendiri.", required:true, options:SCALE_5 },
+      { id:"aud_2", type:"scale", label:"6. Saya sering berbicara sendiri atau menjelaskan materi kepada teman agar lebih mudah dimengerti.", required:true, options:SCALE_5 },
+      { id:"kin_1", type:"scale", label:"7. Saya merasa lebih nyaman belajar sambil melakukan praktik langsung dengan alat atau benda.", required:true, options:SCALE_5 },
+      { id:"kin_2", type:"scale", label:"8. Saya merasa gelisah jika harus duduk diam mendengarkan penjelasan dalam waktu yang lama.", required:true, options:SCALE_5 },
+      { id:"rw_1", type:"scale", label:"9. Saya lebih mudah mengingat informasi jika saya menulisnya atau merangkumnya dalam bentuk tabel/mind map.", required:true, options:SCALE_5 },
+      { id:"gangguan_konsentrasi", type:"radio", label:"10. Di dalam kelas, gangguan mana yang paling membuatmu sulit berkonsentrasi?", required:true,
+        options:["A. Kursi yang tidak nyaman atau suhu terlalu panas.","B. Suara bising atau teman yang berbisik-bisik.","C. Bau ruangan yang menyengat atau tidak sedap.","D. Kondisi kelas yang berantakan dan tidak rapi."] }
+    ]
+  },
+  {
+    id: "minat", title: "Minat & Motivasi",
+    description: `Nilai seberapa setuju kamu dengan pernyataan berikut tentang minat dan hal yang membuatmu semangat belajar.`,
+    questions: [
+      { id:"dunia_nyata", type:"scale", label:"11. Saya merasa antusias jika materi pembelajaran berkaitan dengan dunia kerja atau kehidupan nyata.", required:true, options:SCALE_5 },
+      { id:"pref_kelompok", type:"scale", label:"12. Saya lebih suka mengerjakan tugas kelompok daripada tugas mandiri.", required:true, options:SCALE_5 },
+      { id:"minat_teknologi", type:"scale", label:"13. Saya memiliki hobi atau ketertarikan tinggi pada teknologi dan hal-hal teknis.", required:true, options:SCALE_5 },
+      { id:"cari_info_mandiri", type:"scale", label:"14. Saya sering mencari informasi tambahan di internet tentang topik yang sedang dipelajari di kelas.", required:true, options:SCALE_5 },
+      { id:"tujuan_keterampilan", type:"scale", label:"15. Tujuan utama saya belajar adalah agar bisa menguasai keterampilan baru yang bermanfaat.", required:true, options:SCALE_5 },
+      { id:"tantang_kreativitas", type:"scale", label:"16. Saya merasa tertantang jika diberikan tugas yang membutuhkan kreativitas dalam menyelesaikannya.", required:true, options:SCALE_5 },
+      { id:"suka_umpan_balik", type:"scale", label:"17. Saya merasa senang ketika diberikan umpan balik atau apresiasi atas hasil kerja saya.", required:true, options:SCALE_5 },
+      { id:"topik_favorit", type:"radio", label:"18. Topik bahasan apa yang paling membuatmu tertarik untuk membaca lebih lanjut?", required:true,
+        options:["A. Sejarah tokoh dunia atau cerita kemanusiaan.","B. Alam, hewan, dan cara melestarikan lingkungan.","C. Teknologi, robotika, atau penemuan masa depan.","D. Seni, musik, atau cara menciptakan karya baru."] },
+      { id:"motivasi_nilai", type:"radio", label:"19. Apa alasan utamamu ingin mendapatkan nilai yang bagus?", required:true,
+        options:["A. Takut mendapatkan hukuman atau teguran jika nilai buruk.","B. Ingin membuat orang tua bangga atau bahagia.","C. Agar bisa bersaing dan lebih unggul dari teman lain.","D. Ingin membuktikan kemampuan diri saya sendiri."] }
+    ]
+  },
+  {
+    id: "kognitif", title: "Kesiapan Kognitif",
+    description: `Bagian terakhir untuk mengukur seberapa jauh pemahaman dan kesiapan belajarmu saat ini.`,
+    questions: [
+      { id:"pemahaman_awal", type:"select", label:`20. Apakah kamu bisa membaca, menulis, dan berhitung saat ini?`, required:true,
+        options:["Belum bisa membaca, menulis, dan berhitung","Hanya bisa membaca","Bisa membaca dan menulis","Bisa membaca, menulis, dan berhitung sederhana (penjumlahan dan pengurangan)","Bisa membaca, menulis, dan berhitung tingkat lanjut (penjumlahan, pengurangan, perkalian, pembagian)"] },
+      { id:"strategi_kesulitan", type:"radio", label:"21. Saat menghadapi materi pelajaran yang sulit, apa yang biasanya kamu lakukan?", required:true,
+        options:["A. Mencari sumber penjelasan lain yang lebih mudah dipahami.","B. Segera bertanya kepada guru atau teman yang lebih tahu.","C. Meninggalkannya sejenak lalu mengerjakannya nanti.","D. Mencari tantangan itu sampai saya berhasil menjawabnya."] },
+      { id:"tes_1", type:"radio", label:"22. Manakah dari pernyataan berikut yang paling tepat menggambarkan hubungan antara 'Air' dan 'Es'?", required:true,
+        options:["A. Air akan selalu menjadi es jika diletakkan di luar ruangan.","B. Es tercipta dari udara yang membeku di dalam air.","C. Air dan es adalah dua benda yang sama sekali berbeda.","D. Es adalah air yang berubah wujud karena suhu rendah."],
+        correctAnswer:"D. Es adalah air yang berubah wujud karena suhu rendah." },
+      { id:"tes_2", type:"radio", label:"23. Di sebuah bengkel produksi, ada aturan keselamatan sebagai berikut: 1) Semua pekerja di area mesin wajib menggunakan kacamata pelindung. 2) Sebagian pekerja di area mesin juga wajib memakai pelindung telinga (earmuff). Jika hari ini Rio mendapat tugas untuk merakit komponen di depan mesin bubut (area mesin), maka kesimpulan yang paling tepat adalah…", required:true,
+        options:["A. Rio wajib memakai pelindung telinga (earmuff), tetapi tidak perlu memakai kacamata pelindung.","B. Rio wajib memakai kacamata pelindung dan tidak mungkin memakai pelindung telinga (earmuff).","C. Rio pasti wajib memakai kacamata pelindung dan mungkin juga wajib memakai pelindung telinga (earmuff).","D. Rio tidak wajib memakai keduanya karena ia masih berstatus sebagai siswa magang."],
+        correctAnswer:"C. Rio pasti wajib memakai kacamata pelindung dan mungkin juga wajib memakai pelindung telinga (earmuff)." },
+      { id:"tes_3", type:"radio", label:"24. Sebuah perusahaan jasa mencatat saldo kas riil pada akhir buku harian secara berturut-turut selama 4 hari pertama operasional sebagai berikut: Hari ke-1: Rp 200.000, Hari ke-2: Rp 400.000, Hari ke-3: Rp 800.000, Hari ke-4: Rp 1.600.000. Jika pola pertumbuhan saldo kas perusahaan tersebut terus stabil, konsisten, dan membentuk tren matematika yang sama pada hari berikutnya, berapakah perkiraan saldo kas pada hari ke-5?", required:true,
+        options:["A. Rp 2.000.000","B. Rp 2.400.000","C. Rp 3.200.000","D. Rp 6.400.000"],
+        correctAnswer:"C. Rp 3.200.000" },
+      { id:"tes_4", type:"radio", label:"25. Dalam sebuah paragraf, apa fungsi utama dari 'Kalimat Utama'?", required:true,
+        options:["A. Menjadi kalimat yang paling panjang dalam paragraf.","B. Menutup paragraf dengan salam atau simpulan.","C. Memberikan contoh-contoh agar pembaca mengerti.","D. Menjelaskan ide pokok atau inti dari paragraf tersebut."],
+        correctAnswer:"D. Menjelaskan ide pokok atau inti dari paragraf tersebut." },
+      { id:"tes_5", type:"radio", label:"26. Bacalah Standar Operasional Prosedur (SOP) kerja berikut ini: Sebelum memulai aktivitas di bengkel, langkah pertama yang wajib dilakukan adalah membersihkan area kerja dari bahan yang mudah terbakar, lalu pasang klem massa pada meja kerja dengan kuat. Sebelum mengaktifkan mesin dan melakukan setting arus, pastikan Anda telah memakai sarung tangan (welding gloves), apron, dan sepatu safety. Lalu atur posisi pelat di atas meja kerja sesuai kebutuhan. Langkah terakhir, kenakan topeng las (welding helmet) sebelum menggoreskan elektroda ke pelat benda kerja. Berdasarakan SOP tersebut, urutan persiapan las yang benar dari awal hingga akhir adalah…", required:true,
+        options:["A. Memasang klem massa dan membersihkan area kerja -> Mengatur posisi pelat -> Memakai sarung tangan, apron & sepatu safety -> Mengaktifkan mesin las -> Kenakan topeng las.","B. Membersihkan area kerja lalu memasang klem massa -> Memakai sarung tangan, apron & sepatu safety -> Mengaktifkan mesin las -> Mengatur posisi pelat -> Kenakan topeng las.","C. Memakai sarung tangan, apron & sepatu safety -> Membersihkan area kerja lalu memasang klem massa -> Mengatur posisi pelat -> Kenakan topeng las -> Mengaktifkan mesin las.","D. Memasang klem massa dan membersihkan area kerja -> Kenakan topeng las -> Memakai sarung tangan, apron & sepatu safety -> Mengaktifkan mesin las -> Mengatur posisi pelat."],
+        correctAnswer:"B. Membersihkan area kerja lalu memasang klem massa -> Memakai sarung tangan, apron & sepatu safety -> Mengaktifkan mesin las -> Mengatur posisi pelat -> Kenakan topeng las." },
+      { id:"tes_6", type:"radio", label:"27. Jika kamu ingin mengetahui berat sebuah benda, alat mana yang harus kamu gunakan?", required:true,
+        options:["A. Penggaris.","B. Termometer.","C. Timbangan.","D. Stopwatch."],
+        correctAnswer:"C. Timbangan." },
+      { id:"percaya_diri_masalah", type:"scale", label:"28. Saya merasa percaya diri untuk mencoba memecahkan masalah tanpa menunggu bantuan dari guru.", required:true, options:SCALE_5 },
+      { id:"kesulitan", type:"textarea", label:"29. Apakah ada kesulitan tertentu yang kamu rasakan terkait materi ini? Ceritakan sedikit.", required:false },
+      { id:"bantuan_dibutuhkan", type:"checkbox", label:"30. Bantuan seperti apa yang kamu butuhkan dari guru agar lebih memahami topik ini?", required:true,
+        options:["Contoh soal tambahan","Video penjelasan","Penjelasan ulang secara langsung","Latihan soal secara berkala","Belajar kelompok dengan teman"] }
+    ]
+  }
+];
+
+const state = { currentSection: 0, answers: {} };
+
+const formEl = document.getElementById('asesmenForm');
+const stepperEl = document.getElementById('stepper');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const progressPercent = document.getElementById('progressPercent');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnSubmit = document.getElementById('btnSubmit');
+const navRow = document.getElementById('navRow');
+const resultWrap = document.getElementById('resultWrap');
+
+const totalQuestions = ASSESSMENT_DATA.reduce((sum, s) => sum + s.questions.length, 0);
+
+function buildStepper(){
+  stepperEl.innerHTML = ASSESSMENT_DATA.map((section, i) => `
+    <div class="step" data-index="${i}">
+      <div class="dot">${i + 1}</div>
+      <div class="label">${section.title}</div>
+    </div>
+  `).join('');
+}
+
+function updateStepper(){
+  document.querySelectorAll('.step').forEach((el) => {
+    const i = Number(el.dataset.index);
+    el.classList.toggle('active', i === state.currentSection);
+    el.classList.toggle('done', i < state.currentSection);
+    el.querySelector('.dot').textContent = i < state.currentSection ? '✓' : (i + 1);
+  });
+}
+
+function questionsBeforeSection(index){
+  return ASSESSMENT_DATA.slice(0, index).reduce((sum, s) => sum + s.questions.length, 0);
+}
+
+function updateProgress(){
+  const answeredCount = Object.keys(state.answers).filter(k => {
+    const v = state.answers[k];
+    return Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== null && v !== '');
+  }).length;
+  const pct = Math.round((answeredCount / totalQuestions) * 100);
+  progressFill.style.width = pct + '%';
+  progressPercent.textContent = pct + '%';
+  const doneBefore = questionsBeforeSection(state.currentSection);
+  const sectionLen = ASSESSMENT_DATA[state.currentSection].questions.length;
+  progressLabel.textContent = `Bagian ${state.currentSection + 1} dari ${ASSESSMENT_DATA.length} • Pertanyaan ${doneBefore + 1}–${doneBefore + sectionLen} dari ${totalQuestions}`;
+}
+
+function renderQuestion(q){
+  const wrap = document.createElement('div');
+  wrap.className = 'question';
+  wrap.dataset.qid = q.id;
+
+  const label = document.createElement('label');
+  label.className = 'qlabel';
+  label.innerHTML = q.label + (q.required ? '<span class="required-mark">*</span>' : '');
+  wrap.appendChild(label);
+
+  const saved = state.answers[q.id];
+
+  if (q.type === 'text'){
+    const input = document.createElement('input');
+    input.type = 'text'; input.name = q.id;
+    input.value = saved || '';
+    input.addEventListener('input', () => { state.answers[q.id] = input.value; clearInvalid(wrap); updateProgress(); });
+    wrap.appendChild(input);
+  }
+
+  if (q.type === 'textarea'){
+    const ta = document.createElement('textarea');
+    ta.name = q.id;
+    ta.value = saved || '';
+    ta.addEventListener('input', () => { state.answers[q.id] = ta.value; clearInvalid(wrap); updateProgress(); });
+    wrap.appendChild(ta);
+  }
+
+  if (q.type === 'select'){
+    const sel = document.createElement('select');
+    sel.name = q.id;
+    sel.innerHTML = '<option value="">— Pilih salah satu —</option>' +
+      q.options.map(o => `<option value="${o}" ${saved === o ? 'selected' : ''}>${o}</option>`).join('');
+    sel.addEventListener('change', () => { state.answers[q.id] = sel.value; clearInvalid(wrap); updateProgress(); });
+    wrap.appendChild(sel);
+  }
+
+  if (q.type === 'radio' || q.type === 'checkbox'){
+    const grid = document.createElement('div');
+    grid.className = 'options-grid';
+    q.options.forEach((opt, idx) => {
+      const item = document.createElement('label');
+      item.className = 'option-item';
+      const inputType = q.type === 'radio' ? 'radio' : 'checkbox';
+      const isChecked = q.type === 'radio' ? saved === opt : Array.isArray(saved) && saved.includes(opt);
+      item.classList.toggle('checked', isChecked);
+      const shapeClass = q.type === 'radio' ? 'radio-shape' : 'checkbox-shape';
+      item.innerHTML = `<input type="${inputType}" name="${q.id}" value="${opt}" ${isChecked ? 'checked' : ''}><span class="indicator ${shapeClass}"></span><span>${opt}</span>`;
+      const input = item.querySelector('input');
+      input.addEventListener('change', () => {
+        if (q.type === 'radio'){
+          state.answers[q.id] = opt;
+          grid.querySelectorAll('.option-item').forEach(el => el.classList.remove('checked'));
+          item.classList.add('checked');
+        } else {
+          const arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+          if (input.checked){ arr.push(opt); item.classList.add('checked'); }
+          else { const i = arr.indexOf(opt); if (i > -1) arr.splice(i,1); item.classList.remove('checked'); }
+          state.answers[q.id] = arr;
+        }
+        clearInvalid(wrap); updateProgress();
+      });
+      grid.appendChild(item);
+    });
+    wrap.appendChild(grid);
+  }
+
+  if (q.type === 'scale'){
+    const row = document.createElement('div');
+    row.className = 'scale-row';
+    q.options.forEach((opt, idx) => {
+      const item = document.createElement('div');
+      item.className = 'scale-item';
+      const value = idx + 1;
+      item.classList.toggle('checked', saved === value);
+      item.innerHTML = `<div style="font-weight:700;">${value}</div><div>${opt}</div>`;
+      item.addEventListener('click', () => {
+        state.answers[q.id] = value;
+        row.querySelectorAll('.scale-item').forEach(el => el.classList.remove('checked'));
+        item.classList.add('checked');
+        clearInvalid(wrap); updateProgress();
+      });
+      row.appendChild(item);
+    });
+    wrap.appendChild(row);
+  }
+
+  const err = document.createElement('div');
+  err.className = 'error-text';
+  err.textContent = 'Pertanyaan ini wajib diisi sebelum melanjutkan.';
+  wrap.appendChild(err);
+
+  return wrap;
+}
+
+function clearInvalid(wrap){ wrap.classList.remove('invalid'); }
+
+function renderSection(){
+  const section = ASSESSMENT_DATA[state.currentSection];
+  formEl.innerHTML = '';
+  formEl.classList.remove('fade-in');
+  void formEl.offsetWidth;
+  formEl.classList.add('fade-in');
+
+  const head = document.createElement('div');
+  head.className = 'section-head';
+  head.innerHTML = `<h2>Bagian ${state.currentSection + 1}: ${section.title}</h2><p>${section.description}</p>`;
+  formEl.appendChild(head);
+
+  section.questions.forEach(q => formEl.appendChild(renderQuestion(q)));
+
+  updateStepper();
+  updateProgress();
+
+  btnPrev.disabled = state.currentSection === 0;
+  const isLast = state.currentSection === ASSESSMENT_DATA.length - 1;
+  btnNext.style.display = isLast ? 'none' : 'inline-block';
+  btnSubmit.style.display = isLast ? 'inline-block' : 'none';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateSection(){
+  const section = ASSESSMENT_DATA[state.currentSection];
+  let valid = true;
+  let firstInvalidEl = null;
+
+  section.questions.forEach(q => {
+    if (!q.required) return;
+    const v = state.answers[q.id];
+    const isEmpty = Array.isArray(v) ? v.length === 0 : (v === undefined || v === null || String(v).trim() === '');
+    const qEl = formEl.querySelector(`.question[data-qid="${q.id}"]`);
+    if (isEmpty){
+      valid = false;
+      qEl.classList.add('invalid');
+      if (!firstInvalidEl) firstInvalidEl = qEl;
+    } else {
+      qEl.classList.remove('invalid');
+    }
+  });
+
+  if (firstInvalidEl){
+    firstInvalidEl.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+  return valid;
+}
+
+btnNext.addEventListener('click', () => {
+  if (!validateSection()) return;
+  state.currentSection = Math.min(state.currentSection + 1, ASSESSMENT_DATA.length - 1);
+  renderSection();
+});
+
+btnPrev.addEventListener('click', () => {
+  state.currentSection = Math.max(state.currentSection - 1, 0);
+  renderSection();
+});
+
+btnSubmit.addEventListener('click', async () => {
+  if (!validateSection()) return;
+  const jsonData = JSON.stringify(state.answers, null, 2);
+  console.log('Data asesmen tersimpan (simulasi):', jsonData);
+
+  const analysis = analyzeResults();
+  const recapPayload = buildRecapPayload(analysis);
+
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = 'Mengirim…';
+  const sendStatus = await sendToGoogleSheet(recapPayload);
+  btnSubmit.disabled = false;
+  btnSubmit.textContent = 'Kirim Jawaban ✓';
+
+  showResult(jsonData, sendStatus, analysis);
+});
+
+const MOTIVATION_LABELS = ["Perlu Dorongan Ekstra","Mulai Tumbuh","Cukup Termotivasi","Termotivasi","Sangat Termotivasi"];
+const READINESS_LABELS = ["Baru Memulai","Mengenal Dasar","Cukup Siap","Siap","Sangat Siap"];
+
+function buildRecapPayload(analysis){
+  const a = state.answers;
+  return {
+    nama: a.nama || '',
+    kelas: a.kelas || '',
+    gaya_belajar_dominan: analysis.dominantStyle,
+    skor_visual: Number(analysis.varkScores.Visual.toFixed(2)),
+    skor_auditori: Number(analysis.varkScores.Auditori.toFixed(2)),
+    skor_kinestetik: Number(analysis.varkScores.Kinestetik.toFixed(2)),
+    skor_membaca_menulis: Number(analysis.varkScores['Membaca/Menulis'].toFixed(2)),
+    tingkat_motivasi: levelLabel(analysis.motivationScore, MOTIVATION_LABELS),
+    tipe_motivasi: analysis.motivationType,
+    skor_motivasi: Number(analysis.motivationScore.toFixed(2)),
+    kesiapan_kognitif: levelLabel(analysis.readinessScore, READINESS_LABELS),
+    skor_tes_penalaran: analysis.answeredTestCount ? `${analysis.correctCount}/${analysis.answeredTestCount}` : '-',
+    skor_kesiapan_gabungan: Number(analysis.readinessScore.toFixed(2)),
+    kesulitan_dirasakan: a.kesulitan || '',
+    bantuan_dibutuhkan: Array.isArray(a.bantuan_dibutuhkan) ? a.bantuan_dibutuhkan.join(', ') : ''
+  };
+}
+
+async function sendToGoogleSheet(data){
+  if (!SHEET_WEB_APP_URL){
+    return { sent:false, reason:'not_configured' };
+  }
+  try{
+    await fetch(SHEET_WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    return { sent:true };
+  }catch(err){
+    console.error('Gagal mengirim ke Google Sheets:', err);
+    return { sent:false, reason:'network_error' };
+  }
+}
+
+function analyzeResults(){
+  const a = state.answers;
+
+  const avg = (...ids) => {
+    const vals = ids.map(id => Number(a[id]) || 0).filter(v => v > 0);
+    return vals.length ? vals.reduce((s,v) => s+v, 0) / vals.length : 0;
+  };
+
+  const varkScores = {
+    Visual: avg('vis_1','vis_2'),
+    Auditori: avg('aud_1','aud_2'),
+    Kinestetik: avg('kin_1','kin_2'),
+    'Membaca/Menulis': avg('rw_1')
+  };
+  const dominantStyle = Object.keys(varkScores).reduce((x,y) => varkScores[x] >= varkScores[y] ? x : y);
+
+  const motivationScore = avg('dunia_nyata','tujuan_keterampilan','tantang_kreativitas','suka_umpan_balik');
+
+  const motivationTypeMap = {
+    "A. Takut mendapatkan hukuman atau teguran jika nilai buruk.": "Ekstrinsik (menghindari hukuman)",
+    "B. Ingin membuat orang tua bangga atau bahagia.": "Ekstrinsik (validasi sosial)",
+    "C. Agar bisa bersaing dan lebih unggul dari teman lain.": "Ekstrinsik (kompetitif)",
+    "D. Ingin membuktikan kemampuan diri saya sendiri.": "Intrinsik (penguasaan diri)"
+  };
+  const motivationType = motivationTypeMap[a.motivasi_nilai] || "Belum terjawab";
+
+  const testIds = ['tes_1','tes_2','tes_3','tes_4','tes_5','tes_6'];
+  let correctCount = 0, answeredTestCount = 0;
+  testIds.forEach(id => {
+    if (a[id]){
+      answeredTestCount++;
+      const q = findQuestionById(id);
+      if (q && a[id] === q.correctAnswer) correctCount++;
+    }
+  });
+  const cognitiveTestScore = answeredTestCount ? (correctCount / answeredTestCount) * 100 : null;
+
+  const pemahamanMap = {
+    "Belum bisa membaca, menulis, dan berhitung": 1,
+    "Hanya bisa membaca": 2,
+    "Bisa membaca dan menulis": 3,
+    "Bisa membaca, menulis, dan berhitung sederhana (penjumlahan dan pengurangan)": 4,
+    "Bisa membaca, menulis, dan berhitung tingkat lanjut (penjumlahan, pengurangan, perkalian, pembagian)": 5
+  };
+  const pemahamanScore = pemahamanMap[a.pemahaman_awal] || 0;
+  const percayaDiriScore = Number(a.percaya_diri_masalah) || 0;
+  const testScoreAs5 = cognitiveTestScore !== null ? (cognitiveTestScore / 100) * 5 : 0;
+  const parts = [pemahamanScore, percayaDiriScore, testScoreAs5].filter(v => v > 0);
+  const readinessScore = parts.length ? parts.reduce((s,v) => s+v, 0) / parts.length : 0;
+
+  return { dominantStyle, motivationScore, motivationType, readinessScore, varkScores, correctCount, answeredTestCount, cognitiveTestScore };
+}
+
+function findQuestionById(id){
+  for (const section of ASSESSMENT_DATA){
+    const q = section.questions.find(q => q.id === id);
+    if (q) return q;
+  }
+  return null;
+}
+
+function styleDescription(style){
+  const desc = {
+    Visual: "kamu cenderung memahami materi lebih cepat lewat gambar, diagram, peta konsep, atau video.",
+    Auditori: "kamu cenderung memahami materi lebih cepat lewat penjelasan lisan, diskusi, atau mendengarkan.",
+    Kinestetik: "kamu cenderung memahami materi lebih cepat lewat praktik langsung, gerakan, atau simulasi.",
+    'Membaca/Menulis': "kamu cenderung memahami materi lebih cepat dengan menulis ulang, merangkum, atau membuat catatan/mind map."
+  };
+  return desc[style] || "";
+}
+
+function levelLabel(score, labels){
+  if (score >= 4.5) return labels[4];
+  if (score >= 3.5) return labels[3];
+  if (score >= 2.5) return labels[2];
+  if (score >= 1.5) return labels[1];
+  return labels[0];
+}
+
+function showResult(jsonData, sendStatus, analysis){
+  navRow.style.display = 'none';
+  formEl.style.display = 'none';
+  document.getElementById('stepper').style.display = 'none';
+  document.querySelector('.progress-shell').style.display = 'none';
+
+  const { dominantStyle, motivationScore, motivationType, readinessScore, correctCount, answeredTestCount } = analysis || analyzeResults();
+
+  const motivationLabel = levelLabel(motivationScore, MOTIVATION_LABELS);
+  const readinessLabel = levelLabel(readinessScore, READINESS_LABELS);
+  const testScoreText = answeredTestCount ? `${correctCount}/${answeredTestCount} benar` : "—";
+
+  let statusBanner = '';
+  if (sendStatus && sendStatus.sent){
+    statusBanner = `<div class="send-status send-status-ok">✅ Jawabanmu berhasil terkirim ke rekap guru.</div>`;
+  } else if (sendStatus && sendStatus.reason === 'not_configured'){
+    statusBanner = `<div class="send-status send-status-warn">ℹ️ Pengiriman otomatis ke guru belum diaktifkan untuk form ini. Jawabanmu tetap tersimpan di layar ini.</div>`;
+  } else if (sendStatus && sendStatus.reason === 'network_error'){
+    statusBanner = `<div class="send-status send-status-warn">⚠️ Jawabanmu belum berhasil terkirim ke rekap guru (koneksi bermasalah). Silakan tunjukkan layar ini ke gurumu sebagai cadangan.</div>`;
+  }
+
+  resultWrap.style.display = 'block';
+  resultWrap.classList.add('fade-in');
+  resultWrap.innerHTML = `
+    <div class="result-icon">🎉</div>
+    <h2>Terima kasih, ${escapeHtml(state.answers.nama || 'Siswa')}!</h2>
+    <p class="sub">Jawabanmu sudah tersimpan. Berikut ringkasan singkat hasil asesmenmu — gunakan ini sebagai bahan diskusi bersama gurumu, ya.</p>
+    ${statusBanner}
+
+    <div class="result-grid">
+      <div class="result-card">
+        <span class="tag">Gaya Belajar Dominan</span>
+        <div class="val">${dominantStyle}</div>
+        <div class="desc">Berdasarkan jawabanmu, ${styleDescription(dominantStyle)}</div>
+      </div>
+      <div class="result-card">
+        <span class="tag">Tingkat Motivasi</span>
+        <div class="val">${motivationLabel}</div>
+        <div class="desc">Tipe motivasi utama: <strong>${motivationType}</strong> — diukur dari minat, tujuan belajar, dan kebutuhan akan apresiasi.</div>
+      </div>
+      <div class="result-card">
+        <span class="tag">Kesiapan Kognitif</span>
+        <div class="val">${readinessLabel}</div>
+        <div class="desc">Gabungan dari pemahaman awal, rasa percaya diri, dan hasil tes penalaran singkat (${testScoreText}).</div>
+      </div>
+    </div>
+
+    ${buildReflectionCard()}
+
+    <div class="ref-box">
+      <strong>📚 Landasan pedagogis singkat</strong>
+      <ul>
+        <li>Klasifikasi gaya belajar Visual–Auditori–Membaca/Menulis–Kinestetik mengacu pada model VARK yang dikembangkan Neil Fleming (1987), yang membagi preferensi belajar seseorang menjadi beberapa modalitas indrawi.</li>
+        <li>Tipe motivasi (menghindari hukuman, validasi sosial, kompetitif, atau penguasaan diri) mengacu pada Teori Determinasi Diri / Self-Determination Theory (Deci &amp; Ryan, 1985), yang membedakan motivasi ekstrinsik dan intrinsik.</li>
+        <li>Enam soal penalaran singkat mengukur kesiapan kognitif secara objektif, sejalan dengan prinsip asesmen formatif (Black &amp; Wiliam, 1998) untuk memetakan kondisi awal siswa sebelum pembelajaran dimulai.</li>
+        <li>Pemetaan kesiapan kognitif juga sejalan dengan konsep Zona Perkembangan Proksimal (Vygotsky) — mengetahui apa yang sudah dan belum dikuasai siswa membantu guru merancang bantuan belajar yang tepat.</li>
+      </ul>
+    </div>
+  `;
+}
+
+function buildReflectionCard(){
+  const a = state.answers;
+  const kesulitan = (a.kesulitan || '').trim();
+  const bantuan = Array.isArray(a.bantuan_dibutuhkan) ? a.bantuan_dibutuhkan : [];
+
+  if (!kesulitan && bantuan.length === 0) return '';
+
+  const kesulitanHtml = kesulitan
+    ? `<p style="margin:0 0 12px; font-size:.88rem; color:var(--ink);">"${escapeHtml(kesulitan)}"</p>`
+    : `<p style="margin:0 0 12px; font-size:.85rem; color:var(--ink-soft); font-style:italic;">Tidak ada catatan kesulitan khusus yang dituliskan.</p>`;
+
+  const bantuanHtml = bantuan.length
+    ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${bantuan.map(b => `<span style="background:var(--primary-tint); color:var(--primary-dark); font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:999px;">${escapeHtml(b)}</span>`).join('')}</div>`
+    : '';
+
+  return `
+    <div class="result-card" style="text-align:left; margin-bottom:22px;">
+      <span class="tag">📝 Catatan dari Siswa</span>
+      ${kesulitanHtml}
+      ${bantuanHtml}
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+buildStepper();
+renderSection();
+</script>
+
+</body>
+</html>
